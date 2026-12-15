@@ -1,8 +1,14 @@
 #!/bin/bash
 set -euo pipefail
 
-DOMAIN="__DOMAIN__"
-REPO="https://github.com/zeynalli-snani/Coruscant-Health-Administration.git"
+ENV_FILE="${ENV_FILE:-$(dirname "$0")/.env}"
+if [ -f "$ENV_FILE" ]; then
+  set -a
+  . "$ENV_FILE"
+  set +a
+fi
+DOMAIN="${SITE_DOMAIN:?set SITE_DOMAIN in deploy/.env}"
+REPO="${REPO_URL:?set REPO_URL in deploy/.env}"
 BASE=/opt/coruscant-health
 DATA=/var/lib/coruscant-health
 export DEBIAN_FRONTEND=noninteractive

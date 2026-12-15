@@ -3,8 +3,6 @@
 
 Live site: https://98-86-228-226.sslip.io
 
-Source code and CI/CD runs: https://github.com/zeynalli-snani/Coruscant-Health-Administration
-
 You can sign in with any of these demo accounts. They all use the password `Coruscant-Demo-22`.
 
 | Role | Email | Good place to start |
@@ -128,8 +126,8 @@ deploy/      server setup, release script and services
 You need Python 3.11 or newer.
 
 ```
-git clone https://github.com/zeynalli-snani/Coruscant-Health-Administration.git
-cd Coruscant-Health-Administration
+git clone <repository-url> coruscant-health
+cd coruscant-health
 python -m venv .venv
 .venv\Scripts\activate          (on macOS or Linux: source .venv/bin/activate)
 pip install -r requirements.txt
@@ -156,7 +154,7 @@ Open http://127.0.0.1:8000 and sign in with any of the demo accounts above. To r
 python manage.py test
 ```
 
-For production, set the variables from `.env.example`. Point `DATABASE_URL` at PostgreSQL and use a long random `DJANGO_SECRET_KEY`. `deploy/setup.sh` prepares a fresh Ubuntu server. After that, every deploy is a push to `main`.
+For production, set the variables from `.env.example`. Point `DATABASE_URL` at PostgreSQL and use a long random `DJANGO_SECRET_KEY`. `deploy/setup.sh` prepares a fresh Ubuntu server. It reads the site's domain and the repository address from `deploy/.env` (see `deploy/.env.example`), so they stay out of the code. After that, every deploy is a push to `main`.
 
 ## Usage
 To try every part of the system:

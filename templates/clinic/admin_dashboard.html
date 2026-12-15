@@ -1,0 +1,40 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">Administrator</div><h1>Coruscant Health today</h1><p>Accounts waiting, activity in the last 24 hours and what people have been doing.</p></div>
+  <a class="btn" href="{% url 'accounts:system' %}">{% icon 'pulse' 'icon-sm' %} System status</a>
+</div>
+<div class="grid grid-4 mb-3">
+  <a class="card stat row-link" href="{% url 'accounts:approvals' %}"><div class="stat-label">Waiting for approval</div><div class="stat-value" style="color:{% if pending_count %}var(--warn){% else %}inherit{% endif %}">{{ pending_count }}</div><div class="stat-note">Review now →</div></a>
+  <div class="card stat"><div class="stat-label">Patients</div><div class="stat-value">{{ patients }}</div><div class="stat-note"><a href="{% url 'clinic:patients' %}?unassigned=1">{{ unassigned }} without a doctor</a></div></div>
+  <div class="card stat"><div class="stat-label">Readings, 24 h</div><div class="stat-value">{{ readings_today }}</div><div class="stat-note">{{ doctors }} doctors approved</div></div>
+  <div class="card stat"><div class="stat-label">Open orders</div><div class="stat-value">{{ open_orders }}</div><div class="stat-note">{{ intakes_today }} emergency intake{{ intakes_today|pluralize }} today</div></div>
+</div>
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h2>Waiting for approval</h2><a class="small" href="{% url 'accounts:approvals' %}">Open approvals</a></div>
+    <ul class="list">
+      {% for person in pending %}
+      <li class="list-row">
+        <div class="cell-person"><span class="avatar">{{ person|initials }}</span><span><strong>{{ person }}</strong><span>{{ person.get_role_display }} · {{ person.email }}{% if person.is_doctor %} · license {{ person.doctor_profile.license_number }}{% endif %}</span></span></div>
+        <span class="small muted nowrap">{{ person.date_joined|ago }}</span>
+      </li>
+      {% empty %}
+      <li class="empty"><strong>All caught up</strong>Nobody is waiting.</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Recent activity</h2><a class="small" href="{% url 'accounts:system' %}">Audit log</a></div>
+    <ul class="list">
+      {% for event in events %}
+      <li><p class="small">{{ event.summary }}</p><p class="small muted">{{ event.actor|default:"system" }} · {{ event.created_at|ago }}</p></li>
+      {% empty %}
+      <li class="empty">Nothing yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

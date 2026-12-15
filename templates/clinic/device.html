@@ -1,0 +1,44 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}Device{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Your device</h1><p>Let your wearable send readings straight to your record, without uploading files.</p></div>
+</div>
+<div class="split">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Connection</h2><p>{% if patient.device_token_hint %}Connected with a token ending in <span class="mono">…{{ patient.device_token_hint }}</span>{% else %}No device connected{% endif %}</p></div>
+        <span class="badge {% if patient.device_token_hint %}ok{% else %}unknown{% endif %}">{% if patient.device_token_hint %}Active{% else %}Off{% endif %}</span>
+      </div>
+      <div class="card-body stack">
+        {% if token %}
+        <div class="alert alert-warning">{% icon 'lock' %}<div><strong>Copy this token now.</strong> It's shown once. Only a fingerprint of it is stored, so nobody can read it back later, us included.</div></div>
+        <div class="token-box"><input id="device-token" type="text" readonly value="{{ token }}" aria-label="Device token"><button class="btn" type="button" data-copy="device-token">Copy</button></div>
+        {% endif %}
+        <p class="small muted">Last sync: {% if last_sync %}{{ last_sync|ago }}{% else %}never{% endif %}</p>
+        <div class="row">
+          <form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit" name="action" value="issue">{% if patient.device_token_hint %}Replace token{% else %}Connect a device{% endif %}</button></form>
+          {% if patient.device_token_hint %}
+          <form method="post" data-confirm="Disconnect your device? It will stop sending readings.">{% csrf_token %}<button class="btn btn-danger" type="submit" name="action" value="revoke">Disconnect</button></form>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="card">
+    <div class="card-head"><h2>For your device's app</h2></div>
+    <div class="card-body stack">
+      <p class="small">The device sends a <span class="mono">POST</span> with the token in the header. Readings already received are skipped, so it's safe to resend.</p>
+      <div class="code">curl -X POST {{ endpoint }} \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '[{"recorded_at": "2026-12-14T08:00:00Z",
+        "heart_rate": 72, "systolic": 118,
+        "diastolic": 76, "spo2": 98}]'</div>
+      <p class="help">The answer is <span class="mono">{"created": 1, "duplicates": 0}</span>. Values that can't be real, like a heart rate of 900, are rejected with a message saying which row is wrong.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{{ chart|json_script:"chart-data" }}
+<section class="card chart-card" data-chart="chart-data" data-metric="heart_rate" data-days="30">
+  <div class="card-head">
+    <div>
+      <h2>Readings over time</h2>
+      <p data-chart-summary>Loading…</p>
+    </div>
+    <div class="row">
+      <div class="segmented" role="group" aria-label="Measurement">
+        <button type="button" data-metric="heart_rate" aria-pressed="true">Heart</button>
+        <button type="button" data-metric="systolic" aria-pressed="false">Systolic</button>
+        <button type="button" data-metric="diastolic" aria-pressed="false">Diastolic</button>
+        <button type="button" data-metric="glucose" aria-pressed="false">Glucose</button>
+        <button type="button" data-metric="spo2" aria-pressed="false">SpO2</button>
+        <button type="button" data-metric="temperature" aria-pressed="false">Temp</button>
+      </div>
+      <div class="segmented" role="group" aria-label="Period">
+        <button type="button" data-days="7" aria-pressed="false">7d</button>
+        <button type="button" data-days="30" aria-pressed="true">30d</button>
+        <button type="button" data-days="90" aria-pressed="false">90d</button>
+      </div>
+    </div>
+  </div>
+  <div class="chart-area">
+    <svg class="chart" role="img" aria-label="Chart of the selected measurement"></svg>
+    <div class="chart-tip" hidden></div>
+    <div class="empty" data-chart-empty hidden><strong>No readings in this period</strong>Pick a longer period or upload readings.</div>
+  </div>
+  <div class="chart-legend"><span><i style="background:var(--ok-soft)"></i>Normal range</span><span><i style="background:var(--bad);height:8px;width:8px;border-radius:50%"></i>Outside normal</span></div>
+</section>

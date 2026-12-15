@@ -1,0 +1,17 @@
+{% for report in reports %}
+<article class="report">
+  <div class="report-head">
+    <div>
+      <h3>{{ report.title }}</h3>
+      <p class="muted small">{{ report.doctor }} · {{ report.doctor.specialty }} · {{ report.created_at|date:"j M Y, H:i" }}</p>
+    </div>
+    <span class="badge {{ report.trend }}">{{ report.get_trend_display }}</span>
+  </div>
+  <div class="report-section"><div class="label">Assessment</div><p class="prose">{{ report.assessment }}</p></div>
+  <div class="report-section"><div class="label">Advice</div><p class="prose callout">{{ report.recommendations }}</p></div>
+  {% if report.prescription %}<div class="report-section"><div class="label">Prescription</div><p class="prose">{{ report.prescription }}</p></div>{% endif %}
+  {% if report.follow_up %}<p class="small mt-2"><strong>Follow-up:</strong> {{ report.follow_up|date:"l j F Y" }}</p>{% endif %}
+</article>
+{% empty %}
+<div class="empty"><strong>No reports yet</strong>{{ empty_text|default:"Reports written by the doctor show up here." }}</div>
+{% endfor %}

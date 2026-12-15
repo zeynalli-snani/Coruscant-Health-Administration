@@ -1,0 +1,134 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}{{ patient.full_name }}{% endblock %}
+{% block content %}
+<section class="card card-pad mb-3">
+  <div class="patient-head">
+    <div class="patient-id">
+      <span class="avatar avatar-lg">{{ patient.initials }}</span>
+      <div>
+        <div class="row"><h1>{{ patient.full_name }}</h1>{% if patient.triage %}<span class="badge {{ patient.triage }}">{{ patient.get_triage_display }}</span>{% endif %}<span class="badge {{ trend.overall }}">{% if trend.overall == 'unknown' %}Trend unknown{% else %}{{ trend.overall|capfirst }}{% endif %}</span></div>
+        <div class="facts">
+          <span class="mono">{{ patient.record_number }}</span>
+          <span><b>Age</b> {% if patient.age is not None %}{{ patient.age }}{% else %}–{% endif %}</span>
+          <span><b>Sex</b> {{ patient.get_sex_display }}</span>
+          <span><b>Blood</b> {{ patient.blood_type|default:"?" }}</span>
+          <span><b>District</b> {{ patient.district|default:"–" }}</span>
+          <span><b>Doctor</b> {{ patient.primary_doctor|default:"none" }}</span>
+        </div>
+        {% if patient.allergies or patient.conditions %}
+        <div class="chips mt-2">
+          {% if patient.allergies %}<span class="chip">Allergies: {{ patient.allergies }}</span>{% endif %}
+          {% if patient.conditions %}<span class="chip neutral">{{ patient.conditions }}</span>{% endif %}
+        </div>
+        {% endif %}
+        {% if patient.chief_complaint %}<p class="small muted mt-2">Came in with: {{ patient.chief_complaint }}</p>{% endif %}
+      </div>
+    </div>
+    {% if request.user.is_administrator %}
+    <form method="post" action="{% url 'clinic:assign_doctor' patient.pk %}" class="row">
+      {% csrf_token %}
+      <label class="sr-only" for="id_primary_doctor">Primary doctor</label>
+      {{ assign_form.primary_doctor }}
+      <button class="btn" type="submit">Assign</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+
+<nav class="tabs" aria-label="Record sections">
+  <a href="?tab=overview"{% if tab == 'overview' %} aria-current="page"{% endif %}>Overview</a>
+  <a href="?tab=readings"{% if tab == 'readings' %} aria-current="page"{% endif %}>Readings <span class="tab-count">{{ table.paginator.count }}</span></a>
+  <a href="?tab=reports"{% if tab == 'reports' %} aria-current="page"{% endif %}>Reports <span class="tab-count">{{ reports|length }}</span></a>
+  <a href="?tab=orders"{% if tab == 'orders' %} aria-current="page"{% endif %}>Orders <span class="tab-count">{{ orders|length }}</span></a>
+  <a href="?tab=documents"{% if tab == 'documents' %} aria-current="page"{% endif %}>Documents <span class="tab-count">{{ documents|length }}</span></a>
+  <a href="?tab=messages"{% if tab == 'messages' %} aria-current="page"{% endif %}>Messages <span class="tab-count">{{ thread|length }}</span></a>
+</nav>
+
+{% if tab == 'readings' %}
+<div class="split">
+  <section class="card">{% include "includes/readings_table.html" %}</section>
+  {% if can_write %}<section class="card"><div class="card-head"><div><h2>Add readings</h2><p>For readings taken at the medcenter</p></div></div><div class="card-body">{% include "includes/reading_upload.html" %}</div></section>{% endif %}
+</div>
+
+{% elif tab == 'reports' %}
+<div class="split">
+  <section class="card">{% include "includes/reports.html" %}</section>
+  {% if request.user.is_doctor and can_write %}
+  <section class="card">
+    <div class="card-head"><div><h2>Write a report</h2><p>The patient sees the advice and prescription</p></div></div>
+    <form class="card-body form" method="post" action="{% url 'clinic:create_report' patient.pk %}">
+      {% csrf_token %}
+      {% include "includes/field.html" with field=report_form.title %}
+      {% include "includes/choice_field.html" with field=report_form.trend %}
+      <p class="help">Pre-selected from this week's readings ({{ trend.overall }}). Change it if your exam says otherwise.</p>
+      {% include "includes/field.html" with field=report_form.assessment %}
+      {% include "includes/field.html" with field=report_form.recommendations %}
+      {% include "includes/field.html" with field=report_form.prescription %}
+      {% include "includes/field.html" with field=report_form.follow_up %}
+      <div><button class="btn btn-primary" type="submit">Save report</button></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+
+{% elif tab == 'orders' %}
+<div class="split">
+  <section class="card">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Service</th><th>Department</th><th>Priority</th><th>Status</th><th>Ordered</th></tr></thead>
+      <tbody>
+      {% for order in orders %}
+        <tr>
+          <td><a href="{% url 'clinic:order_detail' order.pk %}"><strong>{{ order.get_service_display }}</strong></a>{% if order.result_summary %}<div class="small muted">{{ order.result_summary|truncatechars:70 }}</div>{% endif %}</td>
+          <td>{{ order.department }}</td>
+          <td><span class="badge {{ order.priority }}">{{ order.get_priority_display }}</span></td>
+          <td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></td>
+          <td class="nowrap small">{{ order.created_at|date:"j M Y" }}<div class="muted">{{ order.ordered_by }}</div></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="empty">No orders yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  {% if request.user.is_doctor and can_write %}
+  <section class="card">
+    <div class="card-head"><div><h2>Order a service</h2><p>Goes straight to the right department's queue</p></div></div>
+    <form class="card-body form" method="post" action="{% url 'clinic:create_order' patient.pk %}">
+      {% csrf_token %}
+      {% include "includes/field.html" with field=order_form.service %}
+      {% include "includes/choice_field.html" with field=order_form.priority %}
+      {% include "includes/field.html" with field=order_form.clinical_notes %}
+      <div><button class="btn btn-primary" type="submit">Send order</button></div>
+    </form>
+  </section>
+  {% endif %}
+</div>
+
+{% elif tab == 'documents' %}
+<div class="stack">
+  {% if can_write %}{% include "includes/document_upload.html" %}{% endif %}
+  <section class="card">{% include "includes/documents.html" with allow_delete=True %}</section>
+</div>
+
+{% elif tab == 'messages' %}
+<section class="card" style="max-width:820px">
+  {% include "includes/thread.html" with allow_send=can_message empty_text="No messages with this patient yet." %}
+</section>
+{% if not can_message %}<p class="help mt-2">Only the patient's primary doctor can message them.</p>{% endif %}
+
+{% else %}
+{% include "includes/vitals.html" %}
+<div class="split mt-3">
+  {% include "includes/chart.html" %}
+  <div class="stack">
+    {% include "includes/trend.html" %}
+    <section class="card">
+      <div class="card-head"><h2>Last report</h2><a class="small" href="?tab=reports">All</a></div>
+      {% include "includes/reports.html" with reports=reports|slice:":1" empty_text="Nobody has written a report yet." %}
+    </section>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

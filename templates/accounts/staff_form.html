@@ -1,0 +1,24 @@
+{% extends "app.html" %}
+{% block title %}Add staff account{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow"><a href="{% url 'accounts:people' %}">People</a></div><h1>Add a staff account</h1><p>The account is active straight away. Give the person the temporary password yourself.</p></div>
+</div>
+<section class="card" style="max-width:720px">
+  <form method="post" class="card-body form" novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/field.html" with field=form.role %}
+    <div class="form-row">
+      {% include "includes/field.html" with field=form.first_name %}
+      {% include "includes/field.html" with field=form.last_name %}
+    </div>
+    <div class="form-row">
+      {% include "includes/field.html" with field=form.email %}
+      {% include "includes/field.html" with field=form.department %}
+    </div>
+    {% include "includes/field.html" with field=form.password %}
+    <div class="row"><button class="btn btn-primary" type="submit">Create account</button><a class="btn btn-ghost" href="{% url 'accounts:people' %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

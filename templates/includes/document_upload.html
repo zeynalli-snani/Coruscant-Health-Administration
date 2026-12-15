@@ -1,0 +1,16 @@
+{% load clinic_tags %}
+<details class="disclosure">
+  <summary>{% icon 'upload' 'icon-sm' %} Upload a document {% icon 'plus' %}</summary>
+  <div class="card-body">
+    <form method="post" action="{% url 'documents:upload' patient.pk %}" enctype="multipart/form-data" class="form">
+      {% csrf_token %}
+      <div class="form-row">
+        {% include "includes/field.html" with field=document_form.title %}
+        {% include "includes/field.html" with field=document_form.category %}
+      </div>
+      {% include "includes/field.html" with field=document_form.file %}
+      <p class="help row">{% icon 'lock' 'icon-sm' %} Encrypted with AES-256-GCM using its own key before it's written to disk.</p>
+      <div><button class="btn btn-primary" type="submit">Upload and encrypt</button></div>
+    </form>
+  </div>
+</details>

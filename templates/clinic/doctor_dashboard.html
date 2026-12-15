@@ -1,0 +1,58 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">{{ doctor.specialty }}{% if doctor.department and doctor.department.name != doctor.specialty %} · {{ doctor.department }}{% endif %}</div><h1>Good to see you, {{ doctor }}</h1><p>Patients who need a look are at the top.</p></div>
+  <a class="btn" href="{% url 'clinic:patients' %}">{% icon 'users' 'icon-sm' %} All patients</a>
+</div>
+<div class="grid grid-4 mb-3">
+  <div class="card stat"><div class="stat-label">Your patients</div><div class="stat-value">{{ rows|length }}</div></div>
+  <div class="card stat"><div class="stat-label">Out of range now</div><div class="stat-value" style="color:{% if attention %}var(--warn){% else %}inherit{% endif %}">{{ attention }}</div><div class="stat-note">by their latest reading</div></div>
+  <div class="card stat"><div class="stat-label">Getting worse</div><div class="stat-value" style="color:{% if worsening %}var(--bad){% else %}inherit{% endif %}">{{ worsening }}</div><div class="stat-note">this week against last</div></div>
+  <div class="card stat"><div class="stat-label">Orders waiting</div><div class="stat-value">{{ waiting }}</div><div class="stat-note"><a href="{% url 'clinic:orders' %}">See orders</a></div></div>
+</div>
+<div class="split">
+  <section class="card">
+    <div class="card-head"><h2>Patients</h2></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Patient</th><th>Latest reading</th><th>Flags</th><th>Trend</th><th></th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><a class="row-link cell-person" href="{{ row.patient.get_absolute_url }}"><span class="avatar">{{ row.patient.initials }}</span><span><strong>{{ row.patient.full_name }}</strong><span>{{ row.patient.record_number }}{% if row.patient.age is not None %} · {{ row.patient.age }} y{% endif %}</span></span></a></td>
+          <td class="nowrap small">{% if row.patient.last_reading %}{{ row.patient.last_reading|ago }}{% else %}<span class="muted">none</span>{% endif %}</td>
+          <td>{% for flag in row.flags %}<span class="badge {{ flag.status }}" title="{{ flag.value }} {{ flag.metric.unit }}">{{ flag.metric.label }}</span> {% empty %}<span class="muted small">All normal</span>{% endfor %}</td>
+          <td><span class="badge {{ row.trend }}">{% if row.trend == 'unknown' %}–{% else %}{{ row.trend|capfirst }}{% endif %}</span></td>
+          <td class="right"><a class="btn btn-sm" href="{{ row.patient.get_absolute_url }}">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="empty"><strong>No patients yet</strong>An administrator assigns patients to you when approving them.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>New results</h2></div>
+      <ul class="list">
+        {% for order in results %}
+        <li><div class="row-between"><a href="{% url 'clinic:order_detail' order.pk %}"><strong>{{ order.get_service_display }}</strong></a><span class="muted small">{{ order.completed_at|ago }}</span></div><p class="small muted">{{ order.patient.full_name }} · {{ order.result_summary|truncatechars:80 }}</p></li>
+        {% empty %}
+        <li class="empty">No results back yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Messages from patients</h2></div>
+      <ul class="list">
+        {% for message in inbox %}
+        <li><div class="row-between"><a href="{{ message.patient.get_absolute_url }}?tab=messages"><strong>{{ message.patient.full_name }}</strong></a><span class="muted small">{{ message.created_at|ago }}</span></div><p class="small muted">{{ message.body|truncatechars:100 }}</p></li>
+        {% empty %}
+        <li class="empty">No messages.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

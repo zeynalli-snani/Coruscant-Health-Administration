@@ -1,0 +1,11 @@
+{% extends "app.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Messages</h1><p>{% if patient.primary_doctor %}Your conversation with {{ patient.primary_doctor }}. They usually answer within a working day.{% else %}You don't have a primary doctor yet, so messaging is off for now.{% endif %}</p></div>
+</div>
+<section class="card" style="max-width:820px">
+  {% include "includes/thread.html" with allow_send=patient.primary_doctor message_form=form empty_text="Ask a question about your readings, a result or your treatment." %}
+</section>
+<p class="help mt-2">For anything urgent, call emergency services. Messages aren't read around the clock.</p>
+{% endblock %}

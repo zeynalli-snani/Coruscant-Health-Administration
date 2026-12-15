@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load clinic_tags %}
+{% block body %}
+<a class="skip-link" href="#content">Skip to content</a>
+<div class="topbar">
+  <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">{% icon 'pulse' %}</span><span>Coruscant Health</span></a>
+  <button class="btn btn-ghost btn-sm" type="button" data-nav-toggle aria-expanded="false" aria-controls="sidebar">{% icon 'menu' %}<span class="sr-only">Menu</span></button>
+</div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark">{% icon 'pulse' %}</span>
+      <span>Coruscant Health<small>Administration</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      {% for item in nav_items %}
+      <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{% icon item.icon %}<span>{{ item.label }}</span>{% if item.label == 'Approvals' and pending_approvals %}<span class="count" title="{{ pending_approvals }} waiting">{{ pending_approvals }}</span>{% endif %}</a>
+      {% endfor %}
+    </nav>
+    <div class="sidebar-foot">
+      <div class="who">
+        <span class="avatar">{{ request.user|initials }}</span>
+        <div><strong>{{ request.user.get_full_name|default:request.user.email }}</strong><span>{% if request.user.is_administrator %}Administrator{% else %}{{ request.user.get_role_display }}{% endif %}</span></div>
+      </div>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm btn-block" type="submit" name="logout">{% icon 'logout' 'icon-sm' %} Sign out</button></form>
+    </div>
+  </aside>
+  <main class="main" id="content">
+    {% include "includes/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

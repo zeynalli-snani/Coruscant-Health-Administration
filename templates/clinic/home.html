@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load clinic_tags %}
+{% block title %}Welcome{% endblock %}
+{% block body_class %}landing{% endblock %}
+{% block body %}
+<header class="landing-nav">
+  <a class="brand" href="{% url 'home' %}"><span class="brand-mark">{% icon 'pulse' %}</span><span>Coruscant Health<small>Administration</small></span></a>
+  <div class="row">
+    <a class="btn btn-ghost" href="{% url 'accounts:login' %}">Sign in</a>
+    <a class="btn btn-primary" href="{% url 'accounts:register' %}">Register</a>
+  </div>
+</header>
+<main>
+  <section class="landing-hero">
+    <div>
+      <span class="notice"><b>Advisory</b> Brainworm Rot Type A cases are up in Manarai Heights</span>
+      <h1>The medical record system for Coruscant's medcenters</h1>
+      <p class="lead">Your wearable sends its readings here. Your doctor watches the trend, writes back with advice, and orders scans or lab work. The departments see the order, do the test and upload the result.</p>
+      <div class="row mt-4">
+        <a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}">Register as a patient or doctor {% icon 'arrow-right' 'icon-sm' %}</a>
+        <a class="btn btn-lg" href="{% url 'accounts:login' %}">Sign in</a>
+      </div>
+      <p class="muted small mt-3">New accounts are checked by an administrator before they can sign in.</p>
+    </div>
+    <div class="preview" aria-hidden="true">
+      <div class="row-between mb-2"><strong>This morning</strong><span class="badge improving">Improving</span></div>
+      <div class="grid grid-2">
+        <div class="vital normal"><div class="vital-label">Heart rate</div><div class="vital-value">72<small>bpm</small></div><div class="vital-meta">08:12 from device</div></div>
+        <div class="vital warning"><div class="vital-label">Blood pressure</div><div class="vital-value">134/86<small>mmHg</small></div><div class="vital-meta">A little high</div></div>
+        <div class="vital normal"><div class="vital-label">Oxygen</div><div class="vital-value">98<small>%</small></div><div class="vital-meta">08:12 from device</div></div>
+        <div class="vital normal"><div class="vital-label">Temperature</div><div class="vital-value">36.8<small>°C</small></div><div class="vital-meta">08:12 from device</div></div>
+      </div>
+      <div class="card card-pad mt-2">
+        <div class="eyebrow">From your doctor</div>
+        <p class="small">Your pressure is coming down since we changed the dose. Keep the evening walks and send another week of readings before Friday.</p>
+      </div>
+    </div>
+  </section>
+  <section class="roles" aria-label="Who uses it">
+    <div class="role">{% icon 'heart' %}<h3>Patients</h3><p>Upload device data, see your readings as charts, read your doctor's advice and download results.</p></div>
+    <div class="role">{% icon 'stethoscope' %}<h3>Doctors</h3><p>See who needs attention first, check whether a patient is improving, write reports and order tests.</p></div>
+    <div class="role">{% icon 'scan' %}<h3>Departments</h3><p>Radiology, the lab, cardiology and infectious disease get a queue of orders and upload results.</p></div>
+    <div class="role">{% icon 'siren' %}<h3>Emergency services</h3><p>Register a new arrival in a few seconds with triage level and complaint, then hand over to a doctor.</p></div>
+    <div class="role">{% icon 'shield' %}<h3>Administrators</h3><p>Approve new accounts, assign doctors, watch the system's health and read the audit trail.</p></div>
+  </section>
+</main>
+<footer class="landing-foot">Coruscant Health Administration · Galactic Republic · A Qwasar project</footer>
+{% endblock %}

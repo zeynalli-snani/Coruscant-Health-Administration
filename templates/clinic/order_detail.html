@@ -1,0 +1,51 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}{{ order.get_service_display }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow"><a href="{% url 'clinic:orders' %}">Orders</a> / #{{ order.pk }}</div>
+    <h1>{{ order.get_service_display }} for {{ order.patient.full_name }}</h1>
+    <p>{{ order.department }} · ordered by {{ order.ordered_by }} {{ order.created_at|ago }}</p>
+  </div>
+  <div class="row"><span class="badge {{ order.priority }}">{{ order.get_priority_display }}</span><span class="badge {{ order.status }}">{{ order.get_status_display }}</span></div>
+</div>
+<div class="split">
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Request</h2></div>
+      <div class="card-body">
+        <dl class="dl">
+          <dt>Patient</dt><dd>{% if request.user.is_department %}{{ order.patient.full_name }}{% else %}<a href="{{ order.patient.get_absolute_url }}">{{ order.patient.full_name }}</a>{% endif %} <span class="mono muted">{{ order.patient.record_number }}</span></dd>
+          <dt>Born</dt><dd>{{ order.patient.date_of_birth|date:"j M Y"|default:"–" }}{% if order.patient.age is not None %} ({{ order.patient.age }}){% endif %}</dd>
+          <dt>Allergies</dt><dd>{% if order.patient.allergies %}<span class="chip">{{ order.patient.allergies }}</span>{% else %}None recorded{% endif %}</dd>
+          <dt>Notes</dt><dd class="prose">{{ order.clinical_notes|default:"None" }}</dd>
+          {% if order.started_at %}<dt>Started</dt><dd>{{ order.started_at|date:"j M Y, H:i" }} by {{ order.handled_by }}</dd>{% endif %}
+          {% if order.completed_at %}<dt>Completed</dt><dd>{{ order.completed_at|date:"j M Y, H:i" }}</dd>{% endif %}
+        </dl>
+      </div>
+    </section>
+    {% if order.result_summary %}
+    <section class="card"><div class="card-head"><h2>Result</h2></div><div class="card-body"><p class="prose">{{ order.result_summary }}</p></div></section>
+    {% endif %}
+    <section class="card"><div class="card-head"><h2>Files</h2></div>{% include "includes/documents.html" %}</section>
+  </div>
+  {% if can_handle %}
+  <section class="card">
+    <div class="card-head"><div><h2>Handle this order</h2><p>The ordering doctor and the patient see the result</p></div></div>
+    <div class="card-body stack">
+      {% if order.status == 'ordered' %}
+      <form method="post" action="{% url 'clinic:start_order' order.pk %}">{% csrf_token %}<button class="btn btn-block" type="submit">Mark as in progress</button></form>
+      {% endif %}
+      <form method="post" action="{% url 'clinic:complete_order' order.pk %}" enctype="multipart/form-data" class="form">
+        {% csrf_token %}
+        {% include "includes/field.html" with field=form.result_summary %}
+        {% include "includes/field.html" with field=form.file %}
+        <p class="help row">{% icon 'lock' 'icon-sm' %} Files are encrypted before they're stored.</p>
+        <button class="btn btn-primary btn-block" type="submit">Upload result and close</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

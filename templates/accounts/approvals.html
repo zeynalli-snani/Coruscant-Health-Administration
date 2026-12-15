@@ -1,0 +1,61 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Approvals</h1><p>Check each person against the medcenter's records before they get access. Doctors: verify the license number.</p></div>
+</div>
+<div class="stack">
+  {% for person in pending %}
+  <section class="card">
+    <div class="card-head">
+      <div class="cell-person"><span class="avatar">{{ person|initials }}</span><span><strong>{{ person }}</strong><span>{{ person.email }}{% if person.phone %} · {{ person.phone }}{% endif %}</span></span></div>
+      <div class="row"><span class="badge info">{{ person.get_role_display }}</span><span class="small muted">registered {{ person.date_joined|ago }}</span></div>
+    </div>
+    <div class="card-body">
+      {% if person.is_patient and person.patient_profile %}
+      <dl class="dl">
+        <dt>Date of birth</dt><dd>{{ person.patient_profile.date_of_birth|date:"j F Y" }} ({{ person.patient_profile.age }})</dd>
+        <dt>Sex · blood type</dt><dd>{{ person.patient_profile.get_sex_display }} · {{ person.patient_profile.blood_type|default:"unknown" }}</dd>
+        <dt>District</dt><dd>{{ person.patient_profile.district|default:"–" }}</dd>
+        <dt>Allergies</dt><dd>{{ person.patient_profile.allergies|default:"None given" }}</dd>
+      </dl>
+      {% elif person.is_doctor and person.doctor_profile %}
+      <dl class="dl">
+        <dt>Specialty</dt><dd>{{ person.doctor_profile.specialty }}</dd>
+        <dt>License number</dt><dd class="mono">{{ person.doctor_profile.license_number }}</dd>
+        <dt>Department</dt><dd>{{ person.doctor_profile.department|default:"–" }}</dd>
+      </dl>
+      {% endif %}
+    </div>
+    <form class="card-foot row" method="post" action="{% url 'accounts:review' person.pk %}">
+      {% csrf_token %}
+      {% if person.is_patient %}
+      <label class="sr-only" for="doc-{{ person.pk }}">Primary doctor</label>
+      <select id="doc-{{ person.pk }}" name="primary_doctor" style="width:auto">
+        <option value="">Assign a doctor later</option>
+        {% for doctor in review_form.fields.primary_doctor.queryset %}<option value="{{ doctor.pk }}">{{ doctor }} · {{ doctor.specialty }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <label class="sr-only" for="note-{{ person.pk }}">Note</label>
+      <input id="note-{{ person.pk }}" type="text" name="note" placeholder="Note (required to reject)" style="flex:1;min-width:200px">
+      <button class="btn btn-danger" type="submit" name="decision" value="reject">Reject</button>
+      <button class="btn btn-primary" type="submit" name="decision" value="approve">Approve</button>
+    </form>
+  </section>
+  {% empty %}
+  <section class="card"><div class="empty"><strong>Nobody is waiting</strong>New registrations show up here.</div></section>
+  {% endfor %}
+
+  {% if recent %}
+  <section class="card">
+    <div class="card-head"><h2>Recently reviewed</h2></div>
+    <ul class="list">
+      {% for person in recent %}
+      <li class="list-row"><span><strong>{{ person }}</strong> <span class="muted small">{{ person.get_role_display }}</span>{% if person.review_note %}<span class="small muted"> · "{{ person.review_note }}"</span>{% endif %}</span><span class="row"><span class="badge {{ person.status }}">{{ person.get_status_display }}</span><span class="small muted">{{ person.reviewed_by|default:"" }} · {{ person.reviewed_at|ago }}</span></span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

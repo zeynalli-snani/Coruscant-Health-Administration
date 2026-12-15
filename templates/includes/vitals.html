@@ -1,0 +1,15 @@
+{% load clinic_tags %}
+<div class="vitals">
+  {% for card in cards %}
+  <div class="vital {{ card.status }}">
+    <div class="vital-label">{{ card.metric.label }}</div>
+    {% if card.value is not None %}
+    <div class="vital-value">{{ card.value }}<small>{{ card.metric.unit }}</small></div>
+    <div class="vital-meta">{% if card.status == 'critical' %}Well outside normal{% elif card.status == 'warning' %}Outside {{ card.metric.low }}–{{ card.metric.high }}{% else %}Normal{% endif %} · {{ card.recorded_at|ago }}</div>
+    {% else %}
+    <div class="vital-value muted">—</div>
+    <div class="vital-meta">No reading in 90 days</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>

@@ -1,0 +1,56 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}System{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>System</h1><p>Health of the application and database, and the audit log of who did what.</p></div>
+</div>
+<div class="grid grid-4 mb-3">
+  <div class="card stat"><div class="stat-label">Database</div><div class="stat-value" style="font-size:1.2rem"><span class="badge {% if database_ok %}ok{% else %}bad{% endif %}">{% if database_ok %}Connected{% else %}Down{% endif %}</span></div><div class="stat-note">{{ database_vendor|capfirst }} · {{ table_count }} tables</div></div>
+  <div class="card stat"><div class="stat-label">Schema</div><div class="stat-value" style="font-size:1.2rem"><span class="badge {% if pending_migrations %}warn{% else %}ok{% endif %}">{% if pending_migrations %}{{ pending_migrations|length }} pending{% else %}Up to date{% endif %}</span></div><div class="stat-note">Migrations run on every deploy</div></div>
+  <div class="card stat"><div class="stat-label">Version</div><div class="stat-value mono" style="font-size:1.1rem">{{ version|slice:":10" }}</div><div class="stat-note">Python {{ python }} · Django {{ django }}</div></div>
+  <div class="card stat"><div class="stat-label">Encrypted documents</div><div class="stat-value">{{ documents }}</div><div class="stat-note">{{ documents_size|filesizeformat }} on disk</div></div>
+</div>
+<div class="split">
+  <section class="card">
+    <div class="card-head">
+      <h2>Audit log</h2>
+      <form method="get" class="row"><label class="sr-only" for="action">Kind</label><select id="action" name="action" style="width:auto">
+        <option value="">Everything</option>{% for a in actions %}<option value="{{ a }}"{% if a == action %} selected{% endif %}>{{ a|capfirst }}</option>{% endfor %}
+      </select><button class="btn btn-sm" type="submit">Show</button></form>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>When</th><th>Who</th><th>What</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for event in events %}
+        <tr><td class="nowrap small">{{ event.created_at|date:"j M, H:i" }}</td><td class="small">{{ event.actor|default:"system" }}</td><td class="small"><span class="mono muted">{{ event.action }}</span><br>{{ event.summary }}</td><td class="small mono muted">{{ event.ip_address|default:"" }}</td></tr>
+        {% empty %}
+        <tr><td colspan="4" class="empty">No events.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% include "includes/pagination.html" with page=events %}
+  </section>
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Accounts</h2>{% if pending_accounts %}<a class="badge pending" href="{% url 'accounts:approvals' %}">{{ pending_accounts }} waiting</a>{% endif %}</div>
+      <ul class="list">{% for label, count in role_counts %}<li class="list-row"><span>{{ label }}</span><strong>{{ count }}</strong></li>{% endfor %}</ul>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Activity</h2></div>
+      <ul class="list">
+        <li class="list-row"><span>Patients on file</span><strong>{{ patients }}</strong></li>
+        <li class="list-row"><span>Readings stored</span><strong>{{ readings_total }}</strong></li>
+        <li class="list-row"><span>Readings in the last 24 h</span><strong>{{ readings_today }}</strong></li>
+        <li class="list-row"><span>Reports this week</span><strong>{{ reports_week }}</strong></li>
+        {% for row in open_orders %}<li class="list-row"><span>Open orders · {{ row.department__name }}</span><strong>{{ row.n }}</strong></li>{% endfor %}
+      </ul>
+    </section>
+    <section class="card card-pad">
+      <h3>Raw data</h3>
+      <p class="small muted mt-1">The Django admin shows every table directly, for fixes the screens here don't cover. Document contents stay encrypted there too.</p>
+      <a class="btn btn-sm mt-2" href="/django-admin/">Open data admin</a>
+    </section>
+  </div>
+</div>
+{% endblock %}

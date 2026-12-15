@@ -1,0 +1,13 @@
+{% load clinic_tags %}
+<form method="post" action="{% url 'clinic:upload_readings' patient.pk %}" enctype="multipart/form-data" class="form">
+  {% csrf_token %}
+  {% include "includes/field.html" with field=upload_form.file %}
+  <details>
+    <summary class="small muted" style="cursor:pointer">What should the file look like?</summary>
+    <div class="code mt-1">recorded_at,heart_rate,systolic,diastolic,glucose,spo2,temperature,steps
+2026-12-14T08:00:00,72,118,76,96,98,36.7,1200
+2026-12-14T12:00:00,80,121,79,132,97,36.9,5400</div>
+    <p class="help mt-1">Leave a cell empty if the device didn't measure it. JSON works too: a list of objects with the same keys. Readings already on file are skipped.</p>
+  </details>
+  <div><button class="btn btn-primary" type="submit">{% icon 'upload' 'icon-sm' %} Upload readings</button></div>
+</form>

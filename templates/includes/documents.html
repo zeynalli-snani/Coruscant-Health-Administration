@@ -1,0 +1,23 @@
+{% load clinic_tags %}
+<ul class="list">
+  {% for document in documents %}
+  <li class="list-row">
+    <div class="row" style="flex-wrap:nowrap;min-width:0">
+      <span class="avatar" style="border-radius:8px">{% icon 'file' 'icon-sm' %}</span>
+      <div style="min-width:0">
+        <strong style="display:block">{{ document.title }}</strong>
+        <span class="muted small">{{ document.get_category_display }} · {{ document.size|filesizeformat }} · {{ document.uploaded_by.get_full_name|default:"system" }} · {{ document.created_at|date:"j M Y" }}</span>
+      </div>
+    </div>
+    <div class="row" style="flex-wrap:nowrap">
+      {% if document.content_type == 'application/pdf' or document.content_type == 'image/png' or document.content_type == 'image/jpeg' %}<a class="btn btn-sm btn-ghost" href="{% url 'documents:download' document.pk %}?view=1" target="_blank" rel="noopener">View</a>{% endif %}
+      <a class="btn btn-sm" href="{% url 'documents:download' document.pk %}">{% icon 'download' 'icon-sm' %} Download</a>
+      {% if allow_delete and document.uploaded_by_id == request.user.id or allow_delete and request.user.is_administrator %}
+      <form method="post" action="{% url 'documents:delete' document.pk %}" data-confirm="Delete '{{ document.title }}'? This can't be undone.">{% csrf_token %}<button class="btn btn-sm btn-ghost btn-danger" type="submit" name="delete" title="Delete">{% icon 'trash' 'icon-sm' %}<span class="sr-only">Delete</span></button></form>
+      {% endif %}
+    </div>
+  </li>
+  {% empty %}
+  <li class="empty"><strong>No documents</strong>Uploaded files are encrypted before they're stored.</li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,22 @@
+{% load clinic_tags %}
+<section class="card">
+  <div class="card-head">
+    <div><h2>Is it getting better?</h2><p>Last 7 days compared with the 7 days before</p></div>
+    <span class="badge {{ trend.overall }}">{% if trend.overall == 'unknown' %}Not enough data{% else %}{{ trend.overall|capfirst }}{% endif %}</span>
+  </div>
+  <div class="card-body">
+    {% if trend.details %}
+    <div class="trend-list">
+      {% for item in trend.details %}
+      <div class="trend-item">
+        <span>{{ item.metric.label }}</span>
+        <span class="badge {{ item.direction }}">{% if item.direction == 'improving' %}Closer to normal{% elif item.direction == 'worsening' %}Further from normal{% else %}About the same{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="help mt-2">Based on {{ trend.recent_count }} recent and {{ trend.previous_count }} earlier readings. It measures how far each value is from its normal range.</p>
+    {% else %}
+    <p class="muted">Two weeks of readings are needed to compare. {{ trend.recent_count }} reading{{ trend.recent_count|pluralize }} this week so far.</p>
+    {% endif %}
+  </div>
+</section>

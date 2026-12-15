@@ -1,0 +1,57 @@
+{% extends "auth.html" %}
+{% block title %}Register{% endblock %}
+{% block card_class %}wide{% endblock %}
+{% block aside_title %}One account for your readings, results and your doctor's advice.{% endblock %}
+{% block aside_text %}An administrator checks every new account against the medcenter's records. Doctors are checked against their license number. You'll be able to sign in once you're approved.{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<p>Department staff and emergency crews get their accounts from an administrator.</p>
+<form method="post" class="form" data-register novalidate>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <fieldset>
+    <legend class="label mb-2">I am a</legend>
+    <div class="role-cards">
+      {% for choice in form.role %}
+      <label for="{{ choice.id_for_label }}">
+        <strong>{{ choice.tag }} {{ choice.choice_label }}</strong>
+        <span>{% if choice.data.value == 'patient' %}I want to share my readings and follow my care{% else %}I treat patients at a Coruscant medcenter{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div class="form-row">
+    {% include "includes/field.html" with field=form.first_name %}
+    {% include "includes/field.html" with field=form.last_name %}
+  </div>
+  <div class="form-row">
+    {% include "includes/field.html" with field=form.email %}
+    {% include "includes/field.html" with field=form.phone %}
+  </div>
+  <div class="form" data-for-role="patient">
+    <div class="form-row form-row-3">
+      {% include "includes/field.html" with field=form.date_of_birth %}
+      {% include "includes/field.html" with field=form.sex %}
+      {% include "includes/field.html" with field=form.blood_type %}
+    </div>
+    <div class="form-row">
+      {% include "includes/field.html" with field=form.district %}
+      {% include "includes/field.html" with field=form.allergies %}
+    </div>
+  </div>
+  <div class="form" data-for-role="doctor">
+    <div class="form-row form-row-3">
+      {% include "includes/field.html" with field=form.specialty %}
+      {% include "includes/field.html" with field=form.license_number %}
+      {% include "includes/field.html" with field=form.department %}
+    </div>
+  </div>
+  <div class="form-row">
+    {% include "includes/field.html" with field=form.password1 %}
+    {% include "includes/field.html" with field=form.password2 %}
+  </div>
+  <p class="help">At least 10 characters, not a common password, and not only numbers.</p>
+  <button class="btn btn-primary btn-lg btn-block" type="submit">Send registration</button>
+</form>
+<p class="divider-text">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+{% endblock %}

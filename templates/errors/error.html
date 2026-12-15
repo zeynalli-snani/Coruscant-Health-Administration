@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block body %}
+<main class="error-page">
+  <div>
+    <div class="code-num">{{ code }}</div>
+    <h1 class="mt-1">{{ title }}</h1>
+    <p class="muted mt-1">{{ message }}</p>
+    <a class="btn btn-primary mt-3" href="/">Back to start</a>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">{% if department %}{{ department }}{% elif request.user.is_doctor %}Ordered by you{% else %}All departments{% endif %}</div>
+    <h1>{% if department %}Order queue{% else %}Orders{% endif %}</h1>
+    <p>{% if department %}STAT first, then urgent, then routine. Oldest at the top within each.{% else %}Track scans and lab work and read results as they come back.{% endif %}</p>
+  </div>
+  <nav class="pill-nav" aria-label="Filter">
+    <a href="?status=open"{% if status == 'open' %} aria-current="page"{% endif %}>Open {{ counts.open }}</a>
+    <a href="?status=completed"{% if status == 'completed' %} aria-current="page"{% endif %}>Done {{ counts.completed }}</a>
+    <a href="?status=all"{% if status == 'all' %} aria-current="page"{% endif %}>All {{ counts.all }}</a>
+  </nav>
+</div>
+<section class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Service</th><th>Patient</th><th>Priority</th><th>Status</th><th>Ordered</th><th></th></tr></thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td><strong>{{ order.get_service_display }}</strong><div class="small muted">{{ order.department }}</div></td>
+        <td><span class="cell-person"><span class="avatar">{{ order.patient.initials }}</span><span><strong>{{ order.patient.full_name }}</strong><span class="mono">{{ order.patient.record_number }}</span></span></span></td>
+        <td><span class="badge {{ order.priority }}">{{ order.get_priority_display }}</span></td>
+        <td><span class="badge {{ order.status }}">{{ order.get_status_display }}</span>{% if order.handled_by %}<div class="small muted">{{ order.handled_by }}</div>{% endif %}</td>
+        <td class="nowrap small">{{ order.created_at|ago }}<div class="muted">{{ order.ordered_by }}</div></td>
+        <td class="right"><a class="btn btn-sm{% if department and order.is_open %} btn-primary{% endif %}" href="{% url 'clinic:order_detail' order.pk %}">{% if department and order.is_open %}Handle{% else %}Open{% endif %}</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty"><strong>Nothing here</strong>{% if status == 'open' %}The queue is empty.{% else %}No orders match.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

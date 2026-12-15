@@ -1,0 +1,23 @@
+{% load clinic_tags %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Recorded</th><th class="num">Heart</th><th class="num">Pressure</th><th class="num">Glucose</th><th class="num">SpO2</th><th class="num">Temp</th><th class="num">Steps</th><th>Source</th></tr></thead>
+    <tbody>
+      {% for r in table %}
+      <tr>
+        <td class="nowrap">{{ r.recorded_at|date:"j M Y, H:i" }}</td>
+        <td class="num {{ r.heart_rate|vital_class:'heart_rate' }}">{{ r.heart_rate|default_if_none:"–" }}</td>
+        <td class="num nowrap"><span class="{{ r.systolic|vital_class:'systolic' }}">{{ r.systolic|default_if_none:"–" }}</span>/<span class="{{ r.diastolic|vital_class:'diastolic' }}">{{ r.diastolic|default_if_none:"–" }}</span></td>
+        <td class="num {{ r.glucose|vital_class:'glucose' }}">{{ r.glucose|default_if_none:"–" }}</td>
+        <td class="num {{ r.spo2|vital_class:'spo2' }}">{{ r.spo2|default_if_none:"–" }}</td>
+        <td class="num {{ r.temperature|vital_class:'temperature' }}">{{ r.temperature|default_if_none:"–" }}</td>
+        <td class="num">{{ r.steps|default_if_none:"–" }}</td>
+        <td><span class="badge plain">{{ r.get_source_display }}</span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="empty">No readings yet</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "includes/pagination.html" with page=table %}

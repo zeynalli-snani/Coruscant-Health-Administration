@@ -1,0 +1,19 @@
+{% load clinic_tags %}
+<div class="thread" id="thread">
+  {% for message in thread %}
+  <div class="bubble {% if message.sender_id == request.user.id %}mine{% else %}theirs{% endif %}">
+    <div class="prose" style="color:inherit">{{ message.body }}</div>
+    <div class="bubble-meta">{% if message.sender_id != request.user.id %}{{ message.sender }}{% if message.sender.is_doctor %} · Doctor{% endif %} · {% endif %}{{ message.created_at|date:"j M, H:i" }}</div>
+  </div>
+  {% empty %}
+  <div class="empty"><strong>No messages yet</strong>{{ empty_text|default:"Start the conversation below." }}</div>
+  {% endfor %}
+</div>
+{% if allow_send %}
+<form class="composer" method="post" action="{% url 'clinic:send_message' patient.pk %}">
+  {% csrf_token %}
+  <label class="sr-only" for="id_body">Message</label>
+  {{ message_form.body }}
+  <button class="btn btn-primary" type="submit">{% icon 'send' 'icon-sm' %} Send</button>
+</form>
+{% endif %}

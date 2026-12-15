@@ -1,0 +1,36 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}People{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>People</h1><p>Everyone with an account. Department staff, emergency crews and administrators are added here.</p></div>
+  <a class="btn btn-primary" href="{% url 'accounts:create_staff' %}">{% icon 'plus' 'icon-sm' %} Add staff account</a>
+</div>
+<form class="filters mb-3" method="get" role="search">
+  <label class="sr-only" for="q">Search</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Name or email">
+  <select name="role" aria-label="Role"><option value="">Any role</option>{% for value, label in roles %}<option value="{{ value }}"{% if value == role %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <select name="status" aria-label="Status"><option value="">Any status</option>{% for value, label in statuses %}<option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <button class="btn" type="submit">Filter</button>
+</form>
+<section class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Role</th><th>Details</th><th>Status</th><th>Joined</th><th>Last sign-in</th></tr></thead>
+    <tbody>
+      {% for person in page %}
+      <tr>
+        <td><span class="cell-person"><span class="avatar">{{ person|initials }}</span><span><strong>{{ person }}</strong><span>{{ person.email }}</span></span></span></td>
+        <td>{{ person.get_role_display }}</td>
+        <td class="small">{% if person.is_doctor and person.doctor_profile %}{{ person.doctor_profile.specialty }} · <span class="mono">{{ person.doctor_profile.license_number }}</span>{% elif person.is_department and person.staff_profile %}{{ person.staff_profile.department }}{% else %}<span class="muted">–</span>{% endif %}</td>
+        <td><span class="badge {{ person.status }}">{{ person.get_status_display }}</span></td>
+        <td class="nowrap small">{{ person.date_joined|date:"j M Y" }}</td>
+        <td class="nowrap small">{% if person.last_login %}{{ person.last_login|ago }}{% else %}<span class="muted">never</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty">Nobody matches.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

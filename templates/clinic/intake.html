@@ -1,0 +1,53 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}Quick intake{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Quick intake</h1><p>Only triage, a name or description, and what happened are required. Everything else can wait.</p></div>
+  <div class="card stat" style="padding:10px 16px"><div class="stat-label">Your intakes, last 24 h</div><div class="stat-value" style="font-size:1.3rem">{{ today }}</div></div>
+</div>
+<div class="split">
+  <section class="card">
+    <form method="post" class="card-body form" novalidate>
+      {% csrf_token %}
+      {% include "includes/form_errors.html" %}
+      {% include "includes/choice_field.html" with field=form.triage variant="triage" %}
+      <div class="form-row">
+        {% include "includes/field.html" with field=form.first_name %}
+        {% include "includes/field.html" with field=form.last_name %}
+      </div>
+      {% include "includes/field.html" with field=form.chief_complaint %}
+      <div class="form-row form-row-3">
+        {% include "includes/field.html" with field=form.date_of_birth %}
+        {% include "includes/field.html" with field=form.approximate_age %}
+        {% include "includes/field.html" with field=form.sex %}
+      </div>
+      <div class="form-row form-row-3">
+        {% include "includes/field.html" with field=form.blood_type %}
+        {% include "includes/field.html" with field=form.allergies %}
+        {% include "includes/field.html" with field=form.district %}
+      </div>
+      <div class="form-row">
+        {% include "includes/field.html" with field=form.emergency_contact %}
+        {% include "includes/field.html" with field=form.primary_doctor %}
+      </div>
+      <button class="btn btn-primary btn-lg" type="submit">{% icon 'plus' 'icon-sm' %} Add patient</button>
+      <p class="help">Press Enter from any field to save. The form clears for the next arrival.</p>
+    </form>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>Recent intakes</h2></div>
+    <ul class="list">
+      {% for patient in recent %}
+      <li>
+        <div class="row-between"><strong>{{ patient.full_name }}</strong><span class="badge {{ patient.triage }}">{{ patient.get_triage_display }}</span></div>
+        <p class="small muted">{{ patient.record_number }} · {{ patient.created_at|ago }} · {{ patient.primary_doctor|default:"no doctor yet" }}</p>
+        <p class="small">{{ patient.chief_complaint|truncatechars:90 }}</p>
+      </li>
+      {% empty %}
+      <li class="empty">No intakes yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

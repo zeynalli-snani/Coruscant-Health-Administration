@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load clinic_tags %}
+{% block body %}
+<div class="auth">
+  <aside class="auth-aside">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark">{% icon 'pulse' %}</span><span>Coruscant Health<small>Administration</small></span></a>
+    <div>
+      <h2>{% block aside_title %}Care for every district of Galactic City, in one place.{% endblock %}</h2>
+      <p>{% block aside_text %}Patients share readings from their devices, doctors follow how they're doing, and departments get orders and send back results without paper.{% endblock %}</p>
+    </div>
+    <p class="small">Documents are encrypted with AES-256 before they touch the disk.</p>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card {% block card_class %}{% endblock %}">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

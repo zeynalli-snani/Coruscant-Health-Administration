@@ -1,0 +1,9 @@
+{% extends "auth.html" %}
+{% load clinic_tags %}
+{% block title %}Registration sent{% endblock %}
+{% block content %}
+<div class="brand-mark" style="width:48px;height:48px;margin-bottom:18px">{% icon 'check' %}</div>
+<h1>Thanks, your registration is in</h1>
+<p>An administrator will check your details. Once they approve the account you can sign in with your email and password. This usually happens within a day.</p>
+<a class="btn btn-primary btn-lg btn-block" href="{% url 'accounts:login' %}">Go to sign in</a>
+{% endblock %}

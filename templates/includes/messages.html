@@ -1,0 +1,11 @@
+{% load clinic_tags %}
+{% if messages %}
+<div class="messages" role="status" aria-live="polite">
+  {% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+    {% if message.tags == 'error' %}{% icon 'alert' %}{% elif message.tags == 'success' %}{% icon 'check' %}{% else %}{% icon 'info' %}{% endif %}
+    <span>{{ message }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}

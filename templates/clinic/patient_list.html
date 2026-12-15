@@ -1,0 +1,39 @@
+{% extends "app.html" %}
+{% load clinic_tags %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Patients</h1><p>{% if request.user.is_administrator %}Everyone with a record at Coruscant Health.{% else %}Patients in your care and those you've ordered tests for.{% endif %}</p></div>
+</div>
+<form class="filters mb-3" method="get" role="search">
+  <label class="sr-only" for="q">Search</label>
+  <input id="q" type="search" name="q" value="{{ q }}" placeholder="Name, record number or district">
+  <select name="source" aria-label="How they were added">
+    <option value="">Any source</option>
+    {% for value, label in sources %}<option value="{{ value }}"{% if value == source %} selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  {% if request.user.is_administrator %}<label class="row small"><input type="checkbox" name="unassigned" value="1"{% if request.GET.unassigned %} checked{% endif %}> No doctor yet</label>{% endif %}
+  <button class="btn" type="submit">Filter</button>
+  {% if q or source or request.GET.unassigned %}<a class="btn btn-ghost" href="{% url 'clinic:patients' %}">Clear</a>{% endif %}
+</form>
+<section class="card">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Patient</th><th>Born</th><th>District</th><th>Doctor</th><th>Added</th><th>Last reading</th></tr></thead>
+    <tbody>
+      {% for patient in page %}
+      <tr>
+        <td><a class="row-link cell-person" href="{{ patient.get_absolute_url }}"><span class="avatar">{{ patient.initials }}</span><span><strong>{{ patient.full_name }}</strong><span class="mono">{{ patient.record_number }}</span></span></a></td>
+        <td class="nowrap">{{ patient.date_of_birth|date:"j M Y"|default:"–" }}</td>
+        <td>{{ patient.district|default:"–" }}</td>
+        <td>{% if patient.primary_doctor %}{{ patient.primary_doctor }}{% else %}<span class="badge pending">Unassigned</span>{% endif %}</td>
+        <td>{% if patient.source == 'emergency' %}<span class="badge {{ patient.triage }}">Emergency</span>{% else %}<span class="small muted">{{ patient.get_source_display }}</span>{% endif %}</td>
+        <td class="nowrap small">{% if patient.last_reading %}{{ patient.last_reading|ago }}{% else %}<span class="muted">none</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty"><strong>No patients match</strong>Try a different search.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% include "includes/pagination.html" %}
+</section>
+{% endblock %}

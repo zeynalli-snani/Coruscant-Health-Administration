@@ -1,0 +1,22 @@
+[Unit]
+Description=Coruscant Health Administration (gunicorn)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=cha
+Group=cha
+WorkingDirectory=/opt/coruscant-health/app
+EnvironmentFile=/etc/coruscant-health/env
+EnvironmentFile=/etc/coruscant-health/version.env
+ExecStart=/opt/coruscant-health/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 60 --access-logfile - --forwarded-allow-ips 127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/coruscant-health
+
+[Install]
+WantedBy=multi-user.target

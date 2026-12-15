@@ -1,0 +1,11 @@
+[Unit]
+Description=Reset the Coruscant Health demo data
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=cha
+Group=cha
+WorkingDirectory=/opt/coruscant-health/app
+EnvironmentFile=/etc/coruscant-health/env
+ExecStart=/opt/coruscant-health/venv/bin/python manage.py seed_demo --reset
